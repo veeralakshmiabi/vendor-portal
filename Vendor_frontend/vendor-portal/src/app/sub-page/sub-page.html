@@ -1,0 +1,831 @@
+<div class="sub-page-container">
+  <header class="sub-page-header">
+    <button class="back-button" (click)="goBack()">
+      <i class="icon-back">←</i>
+      Back to Dashboard
+    </button>
+    <div class="page-title-section">
+      <div class="page-icon">{{ pageIcon }}</div>
+      <div class="title-content">
+        <h1>{{ pageTitle }}</h1>
+        <p>{{ pageDescription }}</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="sub-page-content">
+    <!-- Loading State for RFQ -->
+    <div *ngIf="isLoading && pageTitle === 'Request for Quotation'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading RFQ data...
+      </div>
+    </div>
+
+    <!-- Loading State for Purchase Order -->
+    <div *ngIf="isLoading && pageTitle === 'Purchase Order'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading Purchase Order data...
+      </div>
+    </div>
+
+    <!-- Loading State for Goods Receipt -->
+    <div *ngIf="isLoading && pageTitle === 'Goods Receipt'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading Goods Receipt data...
+      </div>
+    </div>
+
+    <!-- Loading State for Invoice Details -->
+    <div *ngIf="isLoading && pageTitle === 'Invoice Details'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading Invoice data...
+      </div>
+    </div>
+
+    <!-- Loading State for Payments and Aging -->
+    <div *ngIf="isLoading && pageTitle === 'Payments and Aging'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading Payment and Aging data...
+      </div>
+    </div>
+
+    <!-- Loading State for Credit/Debit Memo -->
+    <div *ngIf="isLoading && pageTitle === 'Credit/Debit Memo'" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading Credit/Debit Memo data...
+      </div>
+    </div>
+
+    <!-- Error State for RFQ -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Request for Quotation'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadRFQData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Error State for Purchase Order -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Purchase Order'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadPOData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Error State for Goods Receipt -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Goods Receipt'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadGRData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Error State for Invoice Details -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Invoice Details'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadInvoiceData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Error State for Payments and Aging -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Payments and Aging'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadPaymentAgingData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Error State for Credit/Debit Memo -->
+    <div *ngIf="!isLoading && errorMessage && pageTitle === 'Credit/Debit Memo'" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadCreditDebitMemoData()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Content Header for Other Pages -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle !== 'Request for Quotation' && pageTitle !== 'Purchase Order' && pageTitle !== 'Goods Receipt' && pageTitle !== 'Invoice Details' && pageTitle !== 'Payments and Aging' && pageTitle !== 'Credit/Debit Memo'" class="content-header">
+      <h2>Recent Items</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary">
+          <i class="icon-add">+</i>
+          Add New
+        </button>
+        <button class="action-btn secondary">
+          <i class="icon-filter">🔍</i>
+          Filter
+        </button>
+        <button class="action-btn secondary">
+          <i class="icon-export">📤</i>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- RFQ Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Request for Quotation'" class="content-header">
+      <h2>RFQ Details</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="rfqData">
+          <i class="icon-edit">✏️</i>
+          Respond to RFQ
+        </button>
+        <button class="action-btn secondary" *ngIf="rfqData">
+          <i class="icon-export">📤</i>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Purchase Order Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Purchase Order'" class="content-header">
+      <h2>Purchase Orders</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="poData.length > 0">
+          <i class="icon-export">📤</i>
+          Export All
+        </button>
+        <button class="action-btn secondary" *ngIf="poData.length > 0">
+          <i class="icon-filter">🔍</i>
+          Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Goods Receipt Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Goods Receipt'" class="content-header">
+      <h2>Goods Receipts</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="grData.length > 0">
+          <i class="icon-export">📤</i>
+          Export All
+        </button>
+        <button class="action-btn secondary" *ngIf="grData.length > 0">
+          <i class="icon-filter">🔍</i>
+          Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Invoice Details Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Invoice Details'" class="content-header">
+      <h2>Invoice Details</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="invoiceData.length > 0">
+          <i class="icon-export">📤</i>
+          Export All
+        </button>
+        <button class="action-btn secondary" *ngIf="invoiceData.length > 0">
+          <i class="icon-filter">🔍</i>
+          Filter
+        </button>
+      </div>
+    </div>
+
+    <!-- Payments and Aging Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Payments and Aging'" class="content-header">
+      <h2>Payments and Aging</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="paymentAgingData.length > 0">
+          <i class="icon-export">📤</i>
+          Export All
+        </button>
+        <button class="action-btn secondary" *ngIf="paymentAgingData.length > 0">
+          <i class="icon-filter">🔍</i>
+          Filter by Status
+        </button>
+      </div>
+    </div>
+
+    <!-- Credit/Debit Memo Content Header -->
+    <div *ngIf="!isLoading && !errorMessage && pageTitle === 'Credit/Debit Memo'" class="content-header">
+      <h2>Credit/Debit Memo</h2>
+      <div class="action-buttons">
+        <button class="action-btn primary" *ngIf="creditDebitMemoData.length > 0">
+          <i class="icon-export">📤</i>
+          Export All
+        </button>
+        <button class="action-btn secondary" *ngIf="creditDebitMemoData.length > 0">
+          <i class="icon-filter">🔍</i>
+          Filter by Type
+        </button>
+      </div>
+    </div>
+
+    <!-- Data Table and Empty State -->
+    <div *ngIf="!isLoading && !errorMessage">
+      <!-- RFQ Detailed View -->
+      <div *ngIf="pageTitle === 'Request for Quotation' && rfqData" class="rfq-details">
+        <div class="rfq-grid">
+          <!-- Basic Information -->
+          <div class="rfq-section">
+            <h3>Basic Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>RFQ ID</label>
+                <span>{{ rfqData.id }}</span>
+              </div>
+              <div class="info-item">
+                <label>Vendor ID</label>
+                <span>{{ rfqData.vendorId }}</span>
+              </div>
+              <div class="info-item">
+                <label>Document Type</label>
+                <span>{{ rfqData.documentType }}</span>
+              </div>
+              <div class="info-item">
+                <label>Purchasing Organization</label>
+                <span>{{ rfqData.purchasingOrg }}</span>
+              </div>
+              <div class="info-item">
+                <label>Status</label>
+                <span class="status-badge" [ngClass]="getStatusClass(rfqData.status)">
+                  {{ rfqData.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material Information -->
+          <div class="rfq-section">
+            <h3>Material Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Material Number</label>
+                <span>{{ rfqData.materialNumber }}</span>
+              </div>
+              <div class="info-item">
+                <label>Quantity</label>
+                <span>{{ rfqData.quantity }}</span>
+              </div>
+              <div class="info-item">
+                <label>Unit of Measure</label>
+                <span>{{ rfqData.unit }}</span>
+              </div>
+              <div class="info-item">
+                <label>Net Price</label>
+                <span>{{ rfqData.netPrice }}</span>
+              </div>
+              <div class="info-item">
+                <label>Currency</label>
+                <span>{{ rfqData.currency }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Date Information -->
+          <div class="rfq-section">
+            <h3>Date Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <label>Created Date</label>
+                <span>{{ rfqData.createdDate }}</span>
+              </div>
+              <div class="info-item">
+                <label>Valid Until</label>
+                <span>{{ rfqData.validUntil }}</span>
+              </div>
+              <div class="info-item">
+                <label>Delivery Date</label>
+                <span>{{ rfqData.deliveryDate }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="rfq-section">
+            <h3>Summary</h3>
+            <div class="info-grid">
+              <div class="info-item full-width">
+                <label>Total Amount</label>
+                <span class="amount-highlight">{{ rfqData.amount }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Purchase Order Detailed View -->
+      <div *ngIf="pageTitle === 'Purchase Order' && poData.length > 0" class="po-details">
+        <div class="po-list">
+          <div *ngFor="let po of poData; let i = index" class="po-item">
+            <div class="po-header">
+              <h3>Purchase Order #{{ po.id }}</h3>
+              <span class="status-badge" [ngClass]="getStatusClass(po.status)">
+                {{ po.status }}
+              </span>
+            </div>
+            
+            <div class="po-grid">
+              <!-- Basic Information -->
+              <div class="po-section">
+                <h4>Basic Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>PO Number</label>
+                    <span>{{ po.id }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Vendor ID</label>
+                    <span>{{ po.vendorId }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Purchasing Org</label>
+                    <span>{{ po.purchasingOrg }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Order Date</label>
+                    <span>{{ po.orderDate }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Material Information -->
+              <div class="po-section">
+                <h4>Material Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Material Number</label>
+                    <span>{{ po.materialNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Material Description</label>
+                    <span>{{ po.materialDescription }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Quantity</label>
+                    <span>{{ po.quantity }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Unit</label>
+                    <span>{{ po.unit }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Net Price</label>
+                    <span>{{ po.netPrice }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Currency</label>
+                    <span>{{ po.currency }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary -->
+              <div class="po-section">
+                <h4>Summary</h4>
+                <div class="info-grid">
+                  <div class="info-item full-width">
+                    <label>Total Amount</label>
+                    <span class="amount-highlight">{{ po.amount }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Goods Receipt Detailed View -->
+      <div *ngIf="pageTitle === 'Goods Receipt' && grData.length > 0" class="gr-details">
+        <div class="gr-list">
+          <div *ngFor="let gr of grData; let i = index" class="gr-item">
+            <div class="gr-header">
+              <h3>Goods Receipt #{{ gr.documentNumber }}</h3>
+              <span class="status-badge" [ngClass]="getStatusClass(gr.status)">
+                {{ gr.status }}
+              </span>
+            </div>
+            
+            <div class="gr-grid">
+              <!-- Document Information -->
+              <div class="gr-section">
+                <h4>Document Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Document Number</label>
+                    <span>{{ gr.documentNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Material Year</label>
+                    <span>{{ gr.materialYear }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Document Type</label>
+                    <span>{{ gr.documentType }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Movement Type</label>
+                    <span>{{ gr.movementType }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>User Name</label>
+                    <span>{{ gr.userName }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Location Information -->
+              <div class="gr-section">
+                <h4>Location Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Plant</label>
+                    <span>{{ gr.plant }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Storage Location</label>
+                    <span>{{ gr.storageLocation }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Vendor ID</label>
+                    <span>{{ gr.vendorId }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Material Information -->
+              <div class="gr-section">
+                <h4>Material Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Material Number</label>
+                    <span>{{ gr.materialNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Quantity</label>
+                    <span>{{ gr.quantity }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Unit</label>
+                    <span>{{ gr.unit }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Date Information -->
+              <div class="gr-section">
+                <h4>Date Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Posting Date</label>
+                    <span>{{ gr.postingDate }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Document Date</label>
+                    <span>{{ gr.documentDate }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Details Detailed View -->
+      <div *ngIf="pageTitle === 'Invoice Details' && invoiceData.length > 0" class="invoice-details">
+        <div class="invoice-list">
+          <div *ngFor="let invoice of invoiceData; let i = index" class="invoice-item">
+            <div class="invoice-header">
+              <h3>Invoice #{{ invoice.documentNumber }}</h3>
+              <div class="invoice-header-actions">
+                <span class="status-badge" [ngClass]="getStatusClass(invoice.status)">
+                  {{ invoice.status }}
+                </span>
+                <div class="invoice-actions">
+                  <button class="action-btn-small preview" (click)="previewInvoice(invoice)" title="Preview Invoice">
+                    <i class="icon-preview">👁️</i>
+                    Preview
+                  </button>
+                  <button class="action-btn-small download" (click)="downloadInvoice(invoice)" title="Download Invoice">
+                    <i class="icon-download">📥</i>
+                    Download
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="invoice-grid">
+              <!-- Document Information -->
+              <div class="invoice-section">
+                <h4>Document Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Document Number</label>
+                    <span>{{ invoice.documentNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Document Date</label>
+                    <span>{{ invoice.documentDate }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Status</label>
+                    <span class="status-badge" [ngClass]="getStatusClass(invoice.status)">
+                      {{ invoice.status }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Material Information -->
+              <div class="invoice-section">
+                <h4>Material Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Material Number</label>
+                    <span>{{ invoice.materialNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Currency</label>
+                    <span>{{ invoice.currency }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payments and Aging Detailed View -->
+      <div *ngIf="pageTitle === 'Payments and Aging' && paymentAgingData.length > 0" class="payment-aging-details">
+        <div class="payment-aging-list">
+          <div *ngFor="let payment of paymentAgingData; let i = index" class="payment-aging-item">
+            <div class="payment-aging-header">
+              <h3>Payment Document #{{ payment.documentNumber }}</h3>
+            </div>
+            
+            <div class="payment-aging-grid">
+              <!-- Document Information -->
+              <div class="payment-aging-section">
+                <h4>Document Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Document Number (BELNR)</label>
+                    <span>{{ payment.documentNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Document Date (BLDAT)</label>
+                    <span>{{ payment.documentDate }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Information -->
+              <div class="payment-aging-section">
+                <h4>Payment Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Amount (WRBTR)</label>
+                    <span class="amount-highlight">₹{{ payment.amount }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Due Date (DATS)</label>
+                    <span>{{ payment.dueDate }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Aging Days (AGING)</label>
+                    <span class="aging-highlight">{{ payment.agingDays }} days</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credit/Debit Memo Detailed View -->
+      <div *ngIf="pageTitle === 'Credit/Debit Memo' && creditDebitMemoData.length > 0" class="credit-debit-memo-details">
+        <div class="credit-debit-memo-list">
+          <div *ngFor="let memo of creditDebitMemoData; let i = index" class="credit-debit-memo-item">
+            <div class="credit-debit-memo-header">
+              <h3>{{ memo.type }} Memo #{{ memo.documentNumber }}</h3>
+              <span class="type-badge" [ngClass]="memo.type === 'Debit' ? 'type-debit' : 'type-credit'">
+                {{ memo.type }}
+              </span>
+            </div>
+            
+            <div class="credit-debit-memo-grid">
+              <!-- Document Information -->
+              <div class="credit-debit-memo-section">
+                <h4>Document Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Document Number (BELNR)</label>
+                    <span>{{ memo.documentNumber }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Posting Date (BUDAT)</label>
+                    <span>{{ memo.postingDate }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Document Date (BLDAT)</label>
+                    <span>{{ memo.documentDate }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Fiscal Year (GJAHR)</label>
+                    <span>{{ memo.fiscalYear }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Line Item (BUZEI)</label>
+                    <span>{{ memo.lineItem }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Financial Information -->
+              <div class="credit-debit-memo-section">
+                <h4>Financial Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>Amount (WRBTR)</label>
+                    <span class="amount-highlight">₹{{ memo.amount }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Currency (WAERS)</label>
+                    <span>{{ memo.currency }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Debit/Credit Indicator (SHKZG)</label>
+                    <span class="indicator-badge" [ngClass]="memo.debitCreditIndicator === 'S' ? 'indicator-debit' : 'indicator-credit'">
+                      {{ memo.debitCreditIndicator === 'S' ? 'S (Debit)' : 'H (Credit)' }}
+                    </span>
+                  </div>
+                  <div class="info-item">
+                    <label>GL Account (HKONT)</label>
+                    <span>{{ memo.glAccount }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Posting Key (BSCHL)</label>
+                    <span>{{ memo.postingKey }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- System Information -->
+              <div class="credit-debit-memo-section">
+                <h4>System Information</h4>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <label>User Name (USNAM)</label>
+                    <span>{{ memo.userName }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Company Code (BUKRS)</label>
+                    <span>{{ memo.companyCode }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Vendor ID (LIFNR)</label>
+                    <span>{{ memo.vendorId }}</span>
+                  </div>
+                  <div class="info-item">
+                    <label>Clearing Document (AUGBL)</label>
+                    <span>{{ memo.clearingDocument }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regular Table View for Other Pages -->
+      <div *ngIf="pageTitle !== 'Request for Quotation' && pageTitle !== 'Purchase Order' && pageTitle !== 'Goods Receipt' && pageTitle !== 'Invoice Details' && pageTitle !== 'Payments and Aging' && pageTitle !== 'Credit/Debit Memo' && getSampleData().length > 0" class="data-table">
+        <div class="table-header">
+          <div class="header-cell">ID</div>
+          <div class="header-cell">Title</div>
+          <div class="header-cell">Status</div>
+          <div class="header-cell">Date</div>
+          <div class="header-cell">Amount</div>
+          <div class="header-cell">Actions</div>
+        </div>
+        
+        <div class="table-body">
+          <div class="table-row" *ngFor="let item of getSampleData()">
+            <div class="table-cell">
+              <span class="item-id">{{ item.id }}</span>
+            </div>
+            <div class="table-cell">
+              <span class="item-title">{{ item.title }}</span>
+            </div>
+            <div class="table-cell">
+              <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+                {{ item.status }}
+              </span>
+            </div>
+            <div class="table-cell">
+              <span class="item-date">{{ item.date }}</span>
+            </div>
+            <div class="table-cell">
+              <span class="item-amount" [ngClass]="getAmountClass(item.amount)">
+                {{ item.amount }}
+              </span>
+            </div>
+            <div class="table-cell">
+              <div class="action-buttons-cell">
+                <button class="action-btn-small view">👁️</button>
+                <button class="action-btn-small edit">✏️</button>
+                <button class="action-btn-small download">📥</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State for RFQ -->
+      <div *ngIf="pageTitle === 'Request for Quotation' && !rfqData && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No RFQ Data Available</h3>
+        <p>There are no RFQ requests available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadRFQData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Purchase Order -->
+      <div *ngIf="pageTitle === 'Purchase Order' && poData.length === 0 && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No Purchase Orders Available</h3>
+        <p>There are no purchase orders available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadPOData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Goods Receipt -->
+      <div *ngIf="pageTitle === 'Goods Receipt' && grData.length === 0 && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">🧾</div>
+        <h3>No Goods Receipts Available</h3>
+        <p>There are no goods receipts available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadGRData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Invoice Details -->
+      <div *ngIf="pageTitle === 'Invoice Details' && invoiceData.length === 0 && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">💰</div>
+        <h3>No Invoice Details Available</h3>
+        <p>There are no invoice details available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadInvoiceData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Payments and Aging -->
+      <div *ngIf="pageTitle === 'Payments and Aging' && paymentAgingData.length === 0 && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">💳</div>
+        <h3>No Payment and Aging Data Available</h3>
+        <p>There are no payment and aging records available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadPaymentAgingData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Credit/Debit Memo -->
+      <div *ngIf="pageTitle === 'Credit/Debit Memo' && creditDebitMemoData.length === 0 && !isLoading && !errorMessage" class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No Credit/Debit Memo Data Available</h3>
+        <p>There are no credit/debit memo records available for your vendor account at this time.</p>
+        <button class="action-btn primary" (click)="loadCreditDebitMemoData()">
+          <i class="icon-refresh">🔄</i>
+          Refresh Data
+        </button>
+      </div>
+
+      <!-- Empty State for Other Pages -->
+      <div class="empty-state" *ngIf="getSampleData().length === 0 && pageTitle !== 'Request for Quotation' && pageTitle !== 'Purchase Order' && pageTitle !== 'Goods Receipt' && pageTitle !== 'Invoice Details' && pageTitle !== 'Payments and Aging' && pageTitle !== 'Credit/Debit Memo'">
+        <div class="empty-icon">📋</div>
+        <h3>No items found</h3>
+        <p>There are no items to display for this section.</p>
+        <button class="action-btn primary">
+          <i class="icon-add">+</i>
+          Create First Item
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

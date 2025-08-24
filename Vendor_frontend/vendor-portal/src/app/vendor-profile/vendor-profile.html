@@ -1,0 +1,96 @@
+<div class="profile-container">
+  <header class="profile-header">
+    <button class="back-button" (click)="goBack()">
+      <i class="icon-back">←</i>
+      Back to Dashboard
+    </button>
+    <h1>Vendor Profile</h1>
+    <button class="edit-button" (click)="editProfile()" [disabled]="isLoading">
+      <i class="icon-edit">✏️</i>
+      Edit Profile
+    </button>
+  </header>
+
+  <div class="profile-content">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="loading-spinner">
+        <i class="spinner"></i>
+        Loading profile...
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!isLoading && errorMessage" class="error-container">
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+      <button class="retry-button" (click)="loadVendorProfile()">
+        Retry
+      </button>
+    </div>
+
+    <!-- Profile Content -->
+    <div *ngIf="!isLoading && !errorMessage" class="profile-data">
+    <div class="profile-grid">
+      <!-- Basic Information -->
+      <div class="profile-section">
+        <h2>Basic Information</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Vendor ID</label>
+            <span>{{ vendorData.vendorId }}</span>
+          </div>
+          <div class="info-item">
+            <label>Company Name</label>
+            <span>{{ vendorData.companyName }}</span>
+          </div>
+          <div class="info-item">
+            <label>Contact Person</label>
+            <span>{{ vendorData.contactPerson }}</span>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <span>{{ vendorData.email }}</span>
+          </div>
+          <div class="info-item">
+            <label>Phone</label>
+            <span>{{ vendorData.phone }}</span>
+          </div>
+          <div class="info-item">
+            <label>Status</label>
+            <span class="status-badge" [class.active]="vendorData.status === 'Active'">
+              {{ vendorData.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Information -->
+      <div class="profile-section">
+        <h2>Address Information</h2>
+        <div class="info-grid">
+          <div class="info-item full-width">
+            <label>Street Address</label>
+            <span>{{ vendorData.address.street }}</span>
+          </div>
+          <div class="info-item">
+            <label>City</label>
+            <span>{{ vendorData.address.city }}</span>
+          </div>
+          <div class="info-item">
+            <label>State</label>
+            <span>{{ vendorData.address.state }}</span>
+          </div>
+          <div class="info-item">
+            <label>ZIP Code</label>
+            <span>{{ vendorData.address.zipCode }}</span>
+          </div>
+          <div class="info-item">
+            <label>Country</label>
+            <span>{{ vendorData.address.country }}</span>
+          </div>
+        </div>
+      </div>
+
+      
